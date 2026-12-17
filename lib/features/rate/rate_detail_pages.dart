@@ -7,6 +7,7 @@ import '../../data/repositories/course_review_repository.dart';
 import '../../shared/layout/adaptive_layout.dart';
 import '../../shared/shuyo_text_styles.dart';
 import '../../shared/theme/shuyo_theme.dart';
+import '../../shared/widgets/shuyo_copy_button.dart';
 import 'rate_navigation.dart';
 import 'rate_widgets.dart';
 
@@ -77,8 +78,17 @@ class _RateCoursePageState extends State<RateCoursePage> {
                           size: 17,
                           weight: FontWeight.w500)),
                   const SizedBox(height: 4),
-                  Text(detail.course.metaText,
-                      style: ShuYoTextStyles.meta(color: colors.textTertiary)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(detail.course.metaText,
+                            style: ShuYoTextStyles.meta(
+                                color: colors.textTertiary)),
+                      ),
+                      if (detail.course.id.isNotEmpty)
+                        ShuYoCopyButton(text: detail.course.id, label: '课程号'),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   RateSectionTitle(title: '授课教师（${units.length}）'),
                   RateListCard(children: [
@@ -497,8 +507,16 @@ class _UnitHeader extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 12),
-          Text(unit.course.metaText,
-              style: ShuYoTextStyles.meta(color: colors.textTertiary)),
+          Row(
+            children: [
+              Expanded(
+                child: Text(unit.course.metaText,
+                    style: ShuYoTextStyles.meta(color: colors.textTertiary)),
+              ),
+              if (unit.course.id.isNotEmpty)
+                ShuYoCopyButton(text: unit.course.id, label: '课程号'),
+            ],
+          ),
         ],
       ),
     );

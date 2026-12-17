@@ -22,6 +22,7 @@ import '../../shared/navigation/shuyo_route.dart';
 import '../../shared/theme/custom_background.dart';
 import '../../shared/theme/shuyo_theme.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/shuyo_copy_button.dart';
 import '../auth/native_login_page.dart';
 import 'library_booking_list_tile.dart';
 import 'library_booking_names.dart';
@@ -1967,18 +1968,32 @@ class _LibraryBookingPageState extends State<LibraryBookingPage> {
                           .textTheme
                           .bodySmall
                           ?.copyWith(color: colors.textTertiary)),
-                  Text(
-                    selectedPreviewRoomName ?? '——',
-                    key: const ValueKey('selected-seat-label'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontSize: 24,
-                          color: selectedPreviewRoomName == null
-                              ? colors.textMuted
-                              : null,
-                          fontWeight: FontWeight.w500,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          selectedPreviewRoomName ?? '——',
+                          key: const ValueKey('selected-seat-label'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    fontSize: 24,
+                                    color: selectedPreviewRoomName == null
+                                        ? colors.textMuted
+                                        : null,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                         ),
+                      ),
+                      if (selectedPreviewRoomName != null &&
+                          selectedPreviewRoomName.isNotEmpty)
+                        ShuYoCopyButton(
+                          text: selectedPreviewRoomName,
+                          label: '座位号',
+                          iconSize: 18,
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -2843,17 +2858,33 @@ class _LibraryBookingPageState extends State<LibraryBookingPage> {
                               Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: colors.textTertiary,
                                   )),
-                      Text(
-                        selectedRoomName ?? '——',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontSize: 24,
-                              color: selectedRoomName == null
-                                  ? colors.textMuted
-                                  : null,
-                              fontWeight: FontWeight.w600,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              selectedRoomName ?? '——',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
+                                    fontSize: 24,
+                                    color: selectedRoomName == null
+                                        ? colors.textMuted
+                                        : null,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                             ),
+                          ),
+                          if (selectedRoomName != null &&
+                              selectedRoomName.isNotEmpty)
+                            ShuYoCopyButton(
+                              text: selectedRoomName,
+                              label: '座位号',
+                              iconSize: 18,
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -3896,6 +3927,7 @@ class _LibraryBookingPageState extends State<LibraryBookingPage> {
         builder: (sheetContext) {
           final isForm = ShuYoSheetPresentation.isFormSheetOf(sheetContext) ||
               usesExpandedLayout(sheetContext);
+          final seatName = ThereBookingClient.string(detail['roomName']);
           return SafeArea(
             top: false,
             bottom: !isForm,
@@ -3927,13 +3959,17 @@ class _LibraryBookingPageState extends State<LibraryBookingPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Text(
-                                ThereBookingClient.string(detail['roomName']) ??
-                                    '预约详情',
+                            child: Text(seatName ?? '预约详情',
                                 style: Theme.of(sheetContext)
                                     .textTheme
                                     .titleLarge),
                           ),
+                          if (seatName != null && seatName.isNotEmpty)
+                            ShuYoCopyButton(
+                              text: seatName,
+                              label: '座位号',
+                              iconSize: 18,
+                            ),
                           if (isForm) ...[
                             const SizedBox(width: 8),
                             IconButton(

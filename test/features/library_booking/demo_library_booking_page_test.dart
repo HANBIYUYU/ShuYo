@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shuyo/data/demo/demo_library_booking.dart';
@@ -55,5 +56,78 @@ void main() {
     await openPage(DemoLibraryBookingSession(), 'new demo session');
     await tap(find.text('查看历史预约'));
     expect(find.text('01 · 2楼东侧'), findsNothing);
+  });
+
+  testWidgets('copies the seat number while booking and in the booking detail',
+      (tester) async {
+    final session = DemoLibraryBookingSession(
+      schoolClock: () => DateTime.utc(2026, 11, 18, 10),
+    );
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(() {
+      tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+    await tester.pumpWidget(MaterialApp(
+      home: LibraryBookingPage.demo(
+          key: const ValueKey('seat copy'), session: session),
+    ));
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> dismissSnack() async {
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.text('本部图书馆'));
+    await tap(find.text('2楼东侧'));
+    final manualSeat = find.byKey(const ValueKey('manual-seat-button'));
+    await tester.scrollUntilVisible(manualSeat, 160);
+    await tap(manualSeat);
+    await tap(find.byTooltip('01，可选'));
+    await tester.tap(find.byTooltip('复制座位号'));
+    await tester.pump();
+    expect(copied, ['01']);
+    expect(find.text('座位号已复制'), findsOneWidget);
+    await dismissSnack();
+
+    await tester.tap(find.text('确认座位'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('selected-seat-label')), 180,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.byTooltip('复制座位号'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('复制座位号'));
+    await tester.pump();
+    expect(copied, ['01', '01']);
+    expect(find.text('座位号已复制'), findsOneWidget);
+    await dismissSnack();
+
+    final create = find.widgetWithText(FilledButton, '创建预约');
+    await tester.scrollUntilVisible(create, 160);
+    await tester.ensureVisible(create);
+    await tester.pumpAndSettle();
+    await tap(create);
+    expect(find.text('确认演示预约'), findsOneWidget);
+    await tap(find.text('提交'));
+    await tester.tap(find.byTooltip('复制座位号'));
+    await tester.pump();
+    expect(copied, ['01', '01', '01']);
+    expect(find.text('座位号已复制'), findsOneWidget);
   });
 }

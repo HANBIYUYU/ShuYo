@@ -16,6 +16,7 @@ import '../../shared/theme/custom_background.dart';
 import '../../shared/theme/shuyo_theme.dart';
 import '../../shared/user_error_message.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/shuyo_copy_button.dart';
 
 class AcademicProgressPage extends StatefulWidget {
   const AcademicProgressPage({
@@ -1134,7 +1135,7 @@ class _AcademicProgressPageState extends State<AcademicProgressPage> {
                       const SizedBox(height: 18),
                       Divider(color: context.shuyoColors.border),
                       const SizedBox(height: 12),
-                      _detail('课程号', course.code),
+                      _detail('课程号', course.code, copyLabel: '课程号'),
                       _detail('课程性质', course.nature),
                       _detail('课程类别', course.category),
                       _detail('学时', course.hours),
@@ -1155,24 +1156,34 @@ class _AcademicProgressPageState extends State<AcademicProgressPage> {
         },
       );
 
-  Widget _detail(String label, String value) {
+  Widget _detail(String label, String value, {String? copyLabel}) {
     if (value.isEmpty) return const SizedBox.shrink();
+    final labelText = SizedBox(
+      width: 96,
+      child: Text(label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.shuyoColors.textSecondary,
+              )),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          SizedBox(
-            width: 96,
-            child: Text(label,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: context.shuyoColors.textSecondary,
-                    )),
-          ),
-          Expanded(child: Text(value)),
-        ],
-      ),
+      child: copyLabel == null
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                labelText,
+                Expanded(child: Text(value)),
+              ],
+            )
+          : Row(
+              children: [
+                labelText,
+                Expanded(child: Text(value)),
+                const SizedBox(width: 4),
+                ShuYoCopyButton(text: value, label: copyLabel),
+              ],
+            ),
     );
   }
 

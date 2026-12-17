@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
@@ -889,5 +890,40 @@ void main() {
     expect(find.text('大学英语'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text('大学英语'), findsNothing);
+  });
+
+  testWidgets('copies the course code from a course detail sheet',
+      (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(() {
+      tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+    await tester.pumpWidget(MaterialApp(
+      home: AcademicProgressPage(
+        repository: DemoAcademicProgressRepository(),
+        onLoginRequired: () async {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('公共基础课程'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('大学英语'));
+    await tester.pumpAndSettle();
+    expect(find.text('DEMO101'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('复制课程号'));
+    await tester.pump();
+    expect(copied, ['DEMO101']);
+    expect(find.text('课程号已复制'), findsOneWidget);
   });
 }
